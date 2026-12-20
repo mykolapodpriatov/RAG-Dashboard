@@ -46,6 +46,13 @@ def test_empty_inputs_become_empty_list():
     assert _normalize_contexts("   ") == []
 
 
+def test_literal_none_and_a_dict_do_not_raise():
+    assert _normalize_contexts("None") == []
+    assert _normalize_contexts(" none ") == []
+    assert _normalize_contexts({"page": "rent"}) == []
+    assert _normalize_contexts("{'page': 'rent'}") == []
+
+
 def test_blank_csv_cell_normalises_to_empty_list():
     # Reproduce how pandas surfaces a blank cell: a scalar NaN.
     series = pd.Series([None], dtype="object")
