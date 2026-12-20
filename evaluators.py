@@ -150,7 +150,7 @@ def _normalize_contexts(value: object) -> list[str]:
     """
     if isinstance(value, (list, tuple)):
         return [str(item) for item in value]
-    if value is None:
+    if value is None or isinstance(value, dict):
         return []
     # Scalar NaN (a blank CSV cell). ``pd.isna`` on non-scalars can raise or
     # return an array, hence the guard — lists were already handled above.
@@ -161,12 +161,14 @@ def _normalize_contexts(value: object) -> list[str]:
         pass
 
     text = str(value).strip()
-    if not text:
+    if not text or text.casefold() == "none":
         return []
     try:
         parsed = ast.literal_eval(text)
     except (ValueError, SyntaxError):
         return [text]
+    if parsed is None or isinstance(parsed, dict):
+        return []
     if isinstance(parsed, (list, tuple)):
         return [str(item) for item in parsed]
     return [text]
